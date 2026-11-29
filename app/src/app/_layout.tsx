@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Button, Card, H1, Loading, Screen, T } from '@/components/ui';
 import { WebDialogHost } from '@/components/web-dialog';
+import { setAnalyticsUser, track, trackScreen } from '@/lib/analytics';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { Sentry } from '@/lib/sentry';
 import { initSound } from '@/lib/sound';
@@ -22,6 +23,14 @@ function RootNavigator() {
     if (!loading) SplashScreen.hideAsync();
   }, [loading]);
   useEffect(() => { initSound(); }, []);
+  // 使用數據：登入後才記錄；每次打開 App 記一次 app_open，畫面切換記 screen
+  const pathname = usePathname();
+  const uid = session?.user.id ?? null;
+  useEffect(() => {
+    setAnalyticsUser(!!uid);
+    if (uid) track('app_open');
+  }, [uid]);
+  useEffect(() => { if (uid && pathname) trackScreen(pathname); }, [uid, pathname]);
 
   if (!isConfigured) return <SetupNeeded />;
   if (!loading && session && !profile && profileError) {

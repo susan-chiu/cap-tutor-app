@@ -5,6 +5,7 @@ import { Alert, Platform, Pressable, View } from 'react-native';
 
 import { LegalLinks } from '@/components/form';
 import { Button, Card, ErrorBox, H1, Loading, Screen, T } from '@/components/ui';
+import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { buy, getPlans, purchasesEnabled, restore, type Plan } from '@/lib/purchases';
 import { C } from '@/lib/theme';
@@ -34,6 +35,7 @@ export default function Paywall() {
     setBusy(plan.id);
     try {
       const r = await buy(plan);
+      track('purchase_result', { plan: plan.id, result: String(r) });
       if (r === 'purchased') {
         await refreshProfile();
         Alert.alert('購買成功', '完整版已開通，謝謝你的支持！', [{ text: '好', onPress: () => goBack() }]);
@@ -41,6 +43,7 @@ export default function Paywall() {
         Alert.alert('付款成功，正在開通', '網路有點慢，完整版還在開通中。請稍後回到這一頁按「恢復購買」，不會重複扣款。');
       }
     } catch {
+      track('purchase_result', { plan: plan.id, result: 'error' });
       Alert.alert('購買沒有完成', '商店沒有完成這筆交易，所以不會扣款。請稍後再試。');
     } finally { busyRef.current = false; setBusy(null); }
   }
