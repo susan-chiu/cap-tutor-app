@@ -789,4 +789,25 @@ if (hasSeed) {
   });
 }
 
+await test('使用數據：只能透過 log_events 寫自己的事件、過濾壞資料、每天上限 500；後台才看得到漏斗', async () => {
+  const u = await newUser({ nickname: '數據' });
+  await as(u, () => db.query(`select public.log_events($1, 'ios', '1.0.0')`, [JSON.stringify([
+    { name: 'app_open' }, { name: 'screen', screen: '/quiz' }, { name: 'Bad Name!' }, { name: 'quiz_done', props: { mode: 'daily', answered: 5 } }])]));
+  const rows = (await db.query(`select name, screen, platform from public.app_events where user_id = $1 order by id`, [u])).rows;
+  assert.deepEqual(rows.map((r) => r.name), ['app_open', 'screen', 'quiz_done'], '不合格的事件名稱要被丟掉');
+  assert.equal(rows[1].screen, '/quiz'); assert.equal(rows[0].platform, 'ios');
+  assert.equal((await as(u, () => db.query(`select count(*)::int n from public.app_events`))).rows[0].n, 0, '學生讀不到事件表');
+  await db.query(`insert into public.app_events (user_id, name) select $1, 'screen' from generate_series(1, 497)`, [u]);
+  await as(u, () => db.query(`select public.log_events($1)`, [JSON.stringify([{ name: 'a_one' }, { name: 'a_two' }])]));
+  assert.equal((await db.query(`select count(*)::int n from public.app_events where user_id = $1`, [u])).rows[0].n, 500, '超過每日上限不再寫入');
+  await expectError(as(u, () => db.query(`select public.admin_funnel(30)`)), 'not_admin');
+  const adm = await newUser({ nickname: '管理員' });
+  await db.query(`insert into public.admins (user_id) values ($1)`, [adm]);
+  const f = (await as(adm, () => db.query(`select public.admin_funnel(30) r`))).rows[0].r;
+  assert.ok(f.signed_up >= 1 && 'd1_back' in f && 'paywall_seen' in f);
+  const ex = (await as(adm, () => db.query(`select * from public.admin_exit_screens(7)`))).rows;
+  assert.ok(Array.isArray(ex));
+  await expectError(as(u, () => db.query(`select public.prune_app_events()`)), 'permission denied');
+});
+
 console.log(`\n${passed} 項通過${process.exitCode ? '，有失敗項目' : ''}`);

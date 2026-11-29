@@ -9,6 +9,8 @@ import { QuestionView, SolutionCard } from '@/components/question';
 import { EXAM_SUBJECT_LABEL, ScoreChart } from '@/components/score-chart';
 import { Button, Card, Chip, H1, H2, Loading, ProgressBar, T, Tag } from '@/components/ui';
 import { api, errorText, isPremiumProfile, type AnswerResult, type MockExamRow, type PublicQuestion } from '@/lib/api';
+import { track } from '@/lib/analytics';
+import { reportQuestion } from '@/lib/report';
 import { useAuth } from '@/lib/auth';
 import { C, currentSemester, localToday, isElementarySemester } from '@/lib/theme';
 import { goBack } from '@/lib/nav';
@@ -137,6 +139,7 @@ export default function MockExam() {
     }
     setResults(out);
     setStage('result');
+    track('mock_exam_done', { questions: L.questions.length, correct: Object.values(out).filter((x) => x.correct).length });
   }, []);
 
   function pick(id: string, key: string) {
@@ -389,6 +392,11 @@ function Result({ questions, answers, results, usedSec, stopped, saved, onAgain 
                     {mine && r ? (
                       <Button title="找小老師講這題" kind="secondary"
                         onPress={() => router.push({ pathname: '/tutor', params: { questionId: q.id, choice: mine } })} />
+                    ) : null}
+                    {r ? (
+                      <Pressable accessibilityRole="button" onPress={() => reportQuestion(q.id)} style={{ minHeight: 40, justifyContent: 'center' }}>
+                        <T size={13} color={C.muted}>題目或答案有誤？回報給我們</T>
+                      </Pressable>
                     ) : null}
                   </>
                 ) : null}
