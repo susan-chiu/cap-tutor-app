@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -58,6 +58,34 @@ function RootNavigator() {
         <Stack.Screen name="shop" />
       </Stack.Protected>
     </Stack>
+  );
+}
+
+/**
+ * 畫面在繪製時出錯的最後一道防線（Expo Router 的 ErrorBoundary 慣例）。
+ * 放在最上層的 _layout，所以底下任何一頁出錯都會接到這裡，不會變成一片白畫面。
+ * 注意：只接得到「繪製時」的錯誤；按鈕事件、async、setTimeout 裡的錯誤不會進來。
+ * 這裡不用 Screen（它需要 SafeAreaProvider），因為出錯時外層可能還沒掛上。
+ */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  const [busy, setBusy] = useState(false);
+  // 回報給 Sentry：沒設定 DSN 時這行不會做任何事
+  useEffect(() => { Sentry.captureException(error); }, [error]);
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg, justifyContent: 'center', padding: 16 }}>
+      <View style={{ width: '100%', maxWidth: 600, alignSelf: 'center', gap: 12 }}>
+        <H1>這一頁出了點問題</H1>
+        <Card style={{ gap: 12 }}>
+          <T>不是你的錯，練習紀錄都有存起來。按下面的按鈕再試一次就好。</T>
+          <Button title="再試一次" loading={busy} onPress={async () => {
+            setBusy(true);
+            try { await retry(); } finally { setBusy(false); }
+          }} />
+          <T size={12} color={C.muted}>一直出現的話，請到「我的 → 聯絡客服／意見回饋」告訴我們。</T>
+          {__DEV__ ? <T size={12} color={C.muted}>{String(error?.message ?? error)}</T> : null}
+        </Card>
+      </View>
+    </View>
   );
 }
 
