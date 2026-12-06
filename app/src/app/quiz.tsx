@@ -13,6 +13,8 @@ import { Button, Card, ErrorBox, H1, Loading, ProgressBar, T } from '@/component
 import { preloadAds, watchAdFor } from '@/lib/ad-reward';
 import { adsAvailable } from '@/lib/ads';
 import { api, errorText, isPremiumProfile, type AnswerResult, type BossResult, type ConquerResult, type PalGain } from '@/lib/api';
+import { track } from '@/lib/analytics';
+import { reportQuestion } from '@/lib/report';
 import { useAuth } from '@/lib/auth';
 import { BOSS_HEARTS, bossStars, comboMessage, levelFor } from '@/lib/game';
 import { arenaImg, bossAttackImg, bossImg, monsterAttackImg, monsterImg, palImg } from '@/lib/art';
@@ -361,16 +363,6 @@ function TutorNudge({ pal }: { pal: string | null }) {
   );
 }
 
-function reportQuestion(questionId: string) {
-  const send = (note: string) => api.report(questionId, 'question_wrong', note)
-    .then(() => Alert.alert('謝謝回報', '老師會盡快檢查這一題。')).catch(() => {});
-  Alert.alert('回報題目', '這題哪裡有問題？', [
-    { text: '答案或解析錯了', onPress: () => { send('答案或解析錯了'); } },
-    { text: '題目看不懂、有錯字', onPress: () => { send('題目看不懂或有錯字'); } },
-    { text: '取消', style: 'cancel' },
-  ]);
-}
-
 function Summary({ stats, total, allSeen, mode, boss, bossKey, conquerUnit, questionIds, hero, adUserId, onAgain }: {
   stats: { answered: number; correct: number; xp: number; streak: number; streakUp: boolean };
   total: number; allSeen: boolean; mode: Mode; boss: string | null; bossKey: string | null;
@@ -380,6 +372,10 @@ function Summary({ stats, total, allSeen, mode, boss, bossKey, conquerUnit, ques
   adUserId: string | null; onAgain: () => void;
 }) {
   const stars = bossStars(stats.correct, total);
+  useEffect(() => {
+    track('quiz_done', { mode, answered: stats.answered, correct: stats.correct, boss: !!boss });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // 看廣告 XP 加倍：伺服器把最近 15 分鐘賺到的 XP 再給一次
   const [doubled, setDoubled] = useState<number | null>(null);
   const [adBusy, setAdBusy] = useState(false);
