@@ -28,7 +28,7 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.susanchiu.captutor
       node: 22
-      xcode: latest
+      xcode: 26.6   # 釘住版本：Xcode 27.2 建出的 build 11 一啟動就當機（build 10 用 26.6 正常）。latest 會自動跳大版號，不要用。
       cocoapods: default
       vars:
         SENTRY_DISABLE_AUTO_UPLOAD: "true"
