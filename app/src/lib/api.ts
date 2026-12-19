@@ -1,3 +1,4 @@
+import { canBuy } from './store';
 import { disableReminders } from './reminders';
 import { supabase } from './supabase';
 
@@ -243,7 +244,7 @@ export interface ChildSummary {
 
 // 伺服器錯誤代碼 → 給學生看的中文
 const ERROR_TEXT: Record<string, string> = {
-  daily_limit_reached: '今天的免費題數用完了，明天再來！全校前三名可以申請免費無限練習。',
+  daily_limit_reached: canBuy ? '今天的免費題數用完了，明天再來！全校前三名可以申請免費無限練習。' : '今天的題數用完了，明天再來！',
   team_too_big: '隊伍最多 3 隻夥伴。',
   bad_team: '隊伍裡不能有重複的夥伴。',
   not_enough_gems: '星晶不夠。答對困難題會掉星晶。',
@@ -257,7 +258,7 @@ const ERROR_TEXT: Record<string, string> = {
   soup_not_needed: '完整版沒有題數限制，不用喝熱湯。',
   pal_not_owned: '還沒收服這個夥伴。',
   bad_battle: '這場戰鬥的紀錄不完整，請再出征一次。',
-  daily_tutor_limit: '今天的免費小老師次數用完了。',
+  daily_tutor_limit: canBuy ? '今天的免費小老師次數用完了。' : '今天的小老師次數用完了，明天再來！',
   ad_bonus_limit: '這個獎勵今天看廣告換的次數用完了，明天再來！',
   ad_daily_limit: '今天看廣告的次數用完了（每天最多 5 次），明天再來！',
   ad_nothing_to_double: '這一輪還沒有賺到 XP，先答對幾題再來加倍。',

@@ -12,6 +12,7 @@ import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { C, GRADES, gradeLabel } from '@/lib/theme';
 import { goBack } from '@/lib/nav';
+import { canBuy } from '@/lib/store';
 
 interface Application { id: string; school: string; exam: string; school_rank: number; status: string; reviewer_note: string | null; created_at: string }
 
@@ -22,6 +23,8 @@ const STATUS: Record<string, { label: string; tone: 'accent' | 'green' | 'red' }
 };
 
 export default function TopThree() {
+  // iPhone 版沒有 App 內購買時不提供（Guideline 3.1.1）
+  useEffect(() => { if (!canBuy) goBack(); }, []);
   const { profile, session, refreshProfile } = useAuth();
   const [apps, setApps] = useState<Application[]>([]);
   const [uri, setUri] = useState<string | null>(null);

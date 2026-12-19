@@ -194,7 +194,7 @@ export default function Me() {
             ))}
           </Card>
 
-          <Card style={{ gap: 8 }}>
+          {premium || canBuy ? <Card style={{ gap: 8 }}>
             <H2>方案</H2>
             {premium ? (
               <>
@@ -208,7 +208,7 @@ export default function Me() {
                 <Button title="全校前三名免費申請" kind="secondary" onPress={() => router.push('/top-three')} />
               </>
             )}
-          </Card>
+          </Card> : null}
 
           <Card style={{ gap: 8 }}>
             <H2>給家長的邀請碼</H2>

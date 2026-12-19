@@ -16,6 +16,7 @@ import { GoldButton, MagicCircle } from '@/components/game-fx';
 import { levelInfo } from '@/lib/game';
 import { startBgm, stopBgm } from '@/lib/sound';
 import { heroOf } from '@/lib/heroes';
+import { canBuy } from '@/lib/store';
 import { C, gradeCheckNeeded, gradeLabel } from '@/lib/theme';
 
 
@@ -103,7 +104,7 @@ function StudentHome() {
           {world ? <GoldPill gold={world.gold} onPress={() => router.push('/shop')} /> : null}
           <StatPill img={ITEM_IMG.potion} color={C.accent} label={energyLeft === null ? '∞' : `${energyLeft}/${energyMax}`}
             a11y={energyLeft === null ? '體力無限' : `體力：今天還能練 ${energyLeft} 題`}
-            onPress={() => Alert.alert('體力', energyLeft === null ? '完整版沒有體力限制，想練多少就練多少！' : `免費版每天可以練 ${energyMax} 題，今天還剩 ${energyLeft} 題，明天會補滿。${world && world.soups_left > 0 ? '\n\n到商店喝熱湯可以再多練幾題。' : ''}`)} />
+            onPress={() => Alert.alert('體力', energyLeft === null ? '完整版沒有體力限制，想練多少就練多少！' : `${canBuy ? '免費版' : ''}每天可以練 ${energyMax} 題，今天還剩 ${energyLeft} 題，明天會補滿。${world && world.soups_left > 0 ? '\n\n到商店喝熱湯可以再多練幾題。' : ''}`)} />
           <StatPill img={ITEM_IMG.shield} color={C.green} label={`×${data.freeze_cards}`} a11y={`保護卡 ${data.freeze_cards} 張，點一下看說明`}
             onPress={() => Alert.alert('保護卡', `某一天忘了練習時，會自動用 1 張保護卡保住連勝。\n\n註冊送 2 張，每連勝 7 天再送 1 張，第一次三星打敗魔王也送 1 張，最多存 5 張。你現在有 ${data.freeze_cards} 張。`)} />
         </View>
