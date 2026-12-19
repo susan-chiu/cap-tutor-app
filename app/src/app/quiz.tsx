@@ -148,8 +148,8 @@ export default function Quiz() {
       }));
     } catch (e) {
       const msg = errorText(e);
-      if (msg.includes('免費題數')) {
-        Alert.alert('今天的免費題數用完了', canWatchAd ? '看一段廣告，今天可以多練 10 題。' : canBuy ? '明天再來，或升級完整版無限練習。' : '明天再來繼續修煉吧！', [
+      if (msg.includes('題數用完')) {
+        Alert.alert(canBuy ? '今天的免費題數用完了' : '今天的題數用完了', canWatchAd ? '看一段廣告，今天可以多練 10 題。' : canBuy ? '明天再來，或升級完整版無限練習。' : '明天再來繼續修煉吧！', [
           { text: '明天再來', onPress: () => goBack() },
           ...(canWatchAd ? [{ text: '看廣告多 10 題', onPress: () => { watchAdEnergy(); } }] : []),
           ...(canBuy ? [{ text: '看看完整版', onPress: () => router.replace('/paywall') }] : []),

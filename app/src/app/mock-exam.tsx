@@ -237,7 +237,7 @@ export default function MockExam() {
             <T size={13} color={C.muted}>
               {`${count} 題・${minutes} 分鐘${full ? '（和會考相同）' : ''}${spec.note ? `。${spec.note}` : ''}。`}
             </T>
-            {!premium ? <T size={13} color={C.muted}>免費版的迷你模擬考會算進每天的免費題數。</T> : null}
+            {!premium ? <T size={13} color={C.muted}>{canBuy ? '免費版的迷你模擬考會算進每天的免費題數。' : '迷你模擬考會算進每天的題數。'}</T> : null}
           </Card>
           <Button title="開始作答" onPress={start} />
 

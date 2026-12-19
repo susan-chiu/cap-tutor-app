@@ -221,7 +221,7 @@ export default function Tutor() {
 
           {limitHit ? (
             <Card style={{ backgroundColor: C.accentSoft, borderColor: C.accentSoft, gap: 10 }}>
-              <T weight="700" color={C.accentDark}>今天的免費小老師次數用完了</T>
+              <T weight="700" color={C.accentDark}>{canBuy ? '今天的免費小老師次數用完了' : '今天的小老師次數用完了'}</T>
               <T size={14} color={C.accentDark}>選一個方式繼續：</T>
               {!premium && adsAvailable() ? (
                 <Button title="看一段廣告，多一次小老師" kind="green" onPress={watchAd} loading={adBusy} />

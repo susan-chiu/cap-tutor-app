@@ -8,6 +8,7 @@ import { api, type Limits } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { APP_VERSION, contactSupport, supportAvailable } from '@/lib/support';
 import { C } from '@/lib/theme';
+import { canBuy } from '@/lib/store';
 import { goBack } from '@/lib/nav';
 
 
@@ -24,7 +25,7 @@ export default function Help() {
     ? 'iPhone「設定」→ 最上方你的名字 → 訂閱項目'
     : 'Google Play 商店 → 右上角頭像 → 付款和訂閱 → 訂閱';
 
-  const faqs: { q: string; a: string }[] = [
+  const allFaqs: { q: string; a: string }[] = [
     ...(isParent ? [
       { q: '怎麼看孩子的學習狀況？', a: '請孩子打開 App →「我的」，把 8 碼邀請碼告訴你，在家長首頁輸入就能看到每週練習天數、答對率與較弱的單元。家長看不到孩子和小老師的對話內容。' },
       { q: '可以每週提醒我看週報嗎？', a: '可以。到「我的」打開「每週學習摘要提醒」，每週日晚上 8 點會提醒你。' },
@@ -53,6 +54,16 @@ export default function Help() {
     { q: '怎麼改年級、課本版本或每日練習的科目？', a: '年級和每日練習科目在「我的」修改；課本版本在地圖最上面的「魔王城」選好科目後，在上方選康軒、南一或翰林。' },
     { q: '題目和我的課本不一樣？', a: '會考不分版本，題目各版本通用。章節對照整理自各校公開的教學進度表，如果和你的課本不同，以課本為準，也歡迎寫信告訴我們。' },
   ];
+  // iPhone 版沒有 App 內購買時（canBuy=false），不提完整版、訂閱與前三名免費開通，避免審核認為有買不到的付費功能（Guideline 3.1.1）
+  const HIDE_ON_IOS = ['免費版和完整版差在哪？', '段考全校前三名怎麼免費使用？', '要怎麼取消訂閱？', '換了手機，完整版會不見嗎？'];
+  const IOS_TEXT: Record<string, string> = {
+    '體力是什麼？': '大廳上方的體力就是今天還能練的題數：每天有固定題數，隔天補滿。',
+    '看廣告可以換什麼？': '題數用完時看廣告今天多 10 題、一輪結束看廣告讓這一輪的 XP 加倍、小老師用完看廣告多 1 次。每種每天最多 2 次、全部加起來每天最多 5 次，都是你自己按才會播。',
+    '錯題小老師是什麼？': `AI 小老師會一步一步引導你想，不會直接給答案。每天 ${freeT} 次（看廣告每天最多再多 2 次）。AI 可能會講錯，以課本為準，看到錯誤請按小老師右上角「回報」。`,
+  };
+  const faqs = canBuy ? allFaqs : allFaqs
+    .filter((f) => !HIDE_ON_IOS.includes(f.q))
+    .map((f) => ({ ...f, a: (IOS_TEXT[f.q] ?? f.a).replace('（免費版可以考迷你 10 題）', '（可以考迷你 10 題）') }));
   const [open, setOpen] = useState<number | null>(null);
 
   return (
